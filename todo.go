@@ -88,7 +88,7 @@ func addTask() {
 	taskName := scanInput()
 	fmt.Print("Enter description: ")
 	taskDesc := scanInput()
-	fmt.Print("Confirm task: y for yes or n for no: ")
+	fmt.Print("Confirm adding(y/n)")
 	var validaton string
 	fmt.Scan(&validaton)
 	switch validaton {
@@ -126,10 +126,49 @@ func addTask() {
 
 // function to edit a task
 func editTask() {
-	//Enter the ID of the task to edit
-	//Enter new title and description
-	// Confirm
-	// Save it
+	fmt.Print("Enter task ID to edit: ")
+	taskIDStr := scanInput()
+	taskID, err := strconv.Atoi(taskIDStr)
+	if err != nil {
+		fmt.Println("Invalid task ID.")
+		return
+	}
+	fileData, err := os.ReadFile("tasks.json")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(fileData) == 0 {
+		fmt.Println("No tasks found.")
+		return
+	}
+	var tasks []Task
+	json.Unmarshal(fileData, &tasks)
+	for i := range tasks {
+		if tasks[i].ID == taskID {
+			fmt.Print("Enter new title: ")
+			newName := scanInput()
+			fmt.Print("Enter new description: ")
+			newDesc := scanInput()
+			fmt.Print("Confirm edit (y/n): ")
+			confirm := scanInput()
+			if confirm == "y" {
+				tasks[i].Name = newName
+				tasks[i].Desc = newDesc
+				jsonData, err := json.MarshalIndent(tasks, "", "  ")
+				if err != nil {
+					log.Fatal(err)
+				}
+				err = os.WriteFile("tasks.json", jsonData, 0644)
+				if err != nil {
+					log.Fatal(err)
+				}
+				fmt.Println("Task edited successfully!")
+				return
+			}
+			return
+		}
+	}
+	fmt.Println("Task not found.")
 }
 
 // function to delete a task
