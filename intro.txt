@@ -1,0 +1,7 @@
+My Todo list with golang
+-L: to list all tasks
+-A: to add a new task
+-C: to confirm a task
+-D: to delete a task
+-E: to edit a task
+-Q: to quit
